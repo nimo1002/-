@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>筋トレMEMO</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              DEFAULT: '#D91E2A',
+              dark: '#B71520',
+              light: '#FDE8E9',
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #E5E7EB;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スクロールバー非表示（横スクロールタブ用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* PR更新時の光るバッジアニメーション */
+    @keyframes prGlow {
+      0%, 100% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); transform: scale(1); }
+      50% { box-shadow: 0 0 16px rgba(245, 158, 11, 1); transform: scale(1.04); }
+    }
+    .animate-pr {
+      animation: prGlow 1.6s infinite ease-in-out;
+    }
+    /* 数値入力のスピンボタン非表示 */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-gray-200 text-gray-800">
+
+  <!-- アプリコンテナ（モバイル幅最大480px） -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-[#F3F4F6] shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- メインコンテンツ描画エリア -->
+    <main id="main-content" class="flex-1 pb-20"></main>
+
+    <!-- 下部固定タブバー（種目入力画面では非表示） -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-gray-200 flex justify-around items-center h-16 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center w-full h-full text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[11px] font-bold">ホーム</span>
+      </button>
+      <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn flex flex-col items-center justify-center w-full h-full text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        <span class="text-[11px] font-bold">本日の記録</span>
+      </button>
+      <button onclick="switchTab('history')" data-tab="history" class="nav-btn flex flex-col items-center justify-center w-full h-full text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        <span class="text-[11px] font-bold">履歴・分析</span>
+      </button>
+      <button onclick="switchTab('rm')" data-tab="rm" class="nav-btn flex flex-col items-center justify-center w-full h-full text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-[11px] font-bold">RM計算機</span>
+      </button>
+    </nav>
+
+    <!-- モーダルコンテナ -->
+    <div id="modal-container"></div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div class="bg-gray-900/95 text-white text-sm font-bold px-5 py-3 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">保存しました</span>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 筋トレMEMO - アプリケーション状態管理 & ロジック
+ * ============================================================================
+ */
+
+const STORAGE_KEY = 'kintore_memo_app_v1';
+const LBS_PER_KG = 2.20462;
+const DEFAULT_TODAY = '2026-12-08';
+
+// 部位リスト
+const BODY_PARTS = ['胸', '背中', '肩', '腕', '脚', '腹筋・他'];
+
+// デフォルトプリセット種目
+const DEFAULT_EXERCISES = [
+  // 胸
+  { id: 'ex_bench', name: 'ベンチプレス', part: '胸' },
+  { id: 'ex_db_press', name: 'ダンベルプレス', part: '胸' },
+  { id: 'ex_inc_db_press', name: 'インクラインダンベルプレス', part: '胸' },
+  { id: 'ex_pec_fly', name: 'ペックフライ', part: '胸' },
+  { id: 'ex_iso_decline', name: 'ISOラテラルデクラインプレス', part: '胸' },
+  { id: 'ex_cable_fly', name: 'ケーブルフライ', part: '胸' },
+  // 背中
+  { id: 'ex_lat_pull', name: 'ラットプルダウン', part: '背中' },
+  { id: 'ex_seated_row', name: 'シーテッドロウ', part: '背中' },
+  { id: 'ex_chinning', name: 'チンニング', part: '背中' },
+  { id: 'ex_deadlift', name: 'デッドリフト', part: '背中' },
+  { id: 'ex_one_hand_row', name: 'ワンハンドダンベルロウ', part: '背中' },
+  // 肩
+  { id: 'ex_shoulder_press', name: 'ショルダープレス', part: '肩' },
+  { id: 'ex_side_raise', name: 'サイドレイズ', part: '肩' },
+  { id: 'ex_rear_delt', name: 'リアデルトフライ', part: '肩' },
+  // 腕
+  { id: 'ex_barbell_curl', name: 'バーベルカール', part: '腕' },
+  { id: 'ex_db_curl', name: 'ダンベルカール', part: '腕' },
+  { id: 'ex_hammer_curl', name: 'ハンマーカール', part: '腕' },
+  { id: 'ex_pressdown', name: 'ケーブルプレスダウン', part: '腕' },
+  { id: 'ex_skull', name: 'スカルクラッシャー', part: '腕' },
+  // 脚
+  { id: 'ex_leg_press', name: 'シーテッドレッグプレス', part: '脚' },
+  { id: 'ex_squat', name: 'スクワット', part: '脚' },
+  { id: 'ex_leg_ext', name: 'レッグエクステンション', part: '脚' },
+  { id: 'ex_leg_curl', name: 'レッグカール', part: '脚' },
+  // 腹筋・他
+  { id: 'ex_ab_roller', name: 'アブローラー', part: '腹筋・他' },
+  { id: 'ex_crunch', name: 'クランチ', part: '腹筋・他' },
+];
+
+// 初回起動時のプリロードデータ
+function getInitialSeedData() {
+  return {
+    unit: 'kg', // 'kg' | 'lbs'
+    exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+    // workouts: { "YYYY-MM-DD": [ { exerciseId: string, sets: [ { weight: number, reps: number, assist: boolean, memo: string } ] } ] }
+    workouts: {
+      '2026-12-08': [
+        {
+          exerciseId: 'ex_db_press',
+          sets: [
+            { weight: 22.0, reps: 8, assist: false, memo: '' },
+            { weight: 22.0, reps: 6, assist: false, memo: '' },
+            { weight: 22.0, reps: 4, assist: false, memo: '' },
+          ]
+        },
+        {
+          exerciseId: 'ex_leg_press',
+          sets: [
+            { weight: 45.0, reps: 10, assist: false, memo: '' },
+            { weight: 65.0, reps: 8, assist: false, memo: '' },
+            { weight: 65.0, reps: 8, assist: false, memo: '' },
+          ]
+        },
+        {
+          exerciseId: 'ex_iso_decline',
+          sets: [
+            { weight: 60.0, reps: 6, assist: false, memo: '' },
+            { weight: 60.0, reps: 5, assist: false, memo: '' },
+            { weight: 60.0, reps: 4, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-08-11': [
+        {
+          exerciseId: 'ex_db_press',
+          sets: [
+            { weight: 20.0, reps: 8, assist: false, memo: '' },
+            { weight: 20.0, reps: 8, assist: false, memo: '' },
+            { weight: 20.0, reps: 4, assist: false, memo: '' },
+            { weight: 18.0, reps: 5, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-03-20': [
+        {
+          exerciseId: 'ex_bench',
+          sets: [
+            { weight: 55.0, reps: 6, assist: false, memo: '' },
+            { weight: 55.0, reps: 5, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-04-10': [
+        {
+          exerciseId: 'ex_bench',
+          sets: [
+            { weight: 65.0, reps: 1, assist: false, memo: '' },
+            { weight: 60.0, reps: 5, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-05-15': [
+        {
+          exerciseId: 'ex_bench',
+          sets: [
+            { weight: 70.0, reps: 2, assist: false, memo: '' },
+            { weight: 65.0, reps: 5, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-06-05': [
+        {
+          exerciseId: 'ex_bench',
+          sets: [
+            { weight: 72.5, reps: 1, assist: false, memo: '自己ベスト更新！' },
+            { weight: 65.0, reps: 6, assist: false, memo: '' },
+          ]
+        }
+      ],
+      '2026-10-05': [
+        {
+          exerciseId: 'ex_bench',
+          sets: [
+            { weight: 60.0, reps: 4, assist: false, memo: '' },
+            { weight: 60.0, reps: 4, assist: false, memo: '' },
+          ]
+        }
+      ]
+    }
+  };
+}
+
+// アプリ状態
+let db = loadDB();
+let ui = {
+  currentTab: 'home', // 'home' | 'daily' | 'history' | 'rm' | 'exercise'
+  prevTab: 'home',
+  selectedDate: DEFAULT_TODAY,
+  calendarMonth: DEFAULT_TODAY.slice(0, 7), // 'YYYY-MM'
+  activeExerciseId: null,
+  // 履歴画面用
+  historyPart: '胸',
+  historyExerciseId: 'ex_bench',
+  historyView: 'graph', // 'graph' | 'list'
+  graphMetrics: {
+    volume: false,
+    maxRM: true,
+    maxWeight: true,
+    sets: false
+  },
+  // RM計算機用
+  rmWeight: 60,
+  rmReps: 8,
+  // Gemini共有モーダル用
+  geminiMode: 'advice', // 'advice' | 'log' | 'praise'
+  // タイマー用
+  timerDefaultSec: 120,
+  timerRemainingSec: 120,
+  timerRunning: false,
+  timerIntervalId: null,
+};
+
+let historyChartInstance = null;
+
+// ============================================================================
+// データ永続化 & ユーティリティ
+// ============================================================================
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.exercises && parsed.workouts) {
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load DB:', e);
+  }
+  const seed = getInitialSeedData();
+  saveDB(seed);
+  return seed;
+}
+
+function saveDB(data = db) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.error('Failed to save DB:', e);
+    showToast('保存に失敗しました', '⚠️');
+  }
+}
+
+/**
+ * O'Conner式による推定1RM計算
+ * 回数 === 1 のときは重量そのまま、それ以外は 重量 * (1 + 回数 / 40)
+ */
+function calc1RM(weight, reps) {
+  const w = parseFloat(weight);
+  const r = parseInt(reps, 10);
+  if (!w || w <= 0 || !r || r <= 0) return 0;
+  if (r === 1) return w;
+  return w * (1 + r / 40);
+}
+
+function formatWeight(kg, unit = db.unit, decimals = 1) {
+  const val = unit === 'lbs' ? kg * LBS_PER_KG : kg;
+  return Number(val).toFixed(decimals);
+}
+
+function toKg(val, unit = db.unit) {
+  const n = parseFloat(val);
+  if (isNaN(n)) return 0;
+  return unit === 'lbs' ? +(n / LBS_PER_KG).toFixed(2) : n;
+}
+
+function formatLbs(kg) {
+  return (kg * LBS_PER_KG).toFixed(1);
+}
+
+function getExerciseById(id) {
+  return db.exercises.find(e => e.id === id) || { id, name: '不明な種目', part: '腹筋・他' };
+}
+
+function getTodaySystemDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function addDays(dateStr, delta) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function formatDateSlash(dateStr) {
+  return dateStr.replace(/-/g, '/');
+}
+
+function showToast(msg, icon = '✅') {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  el.classList.remove('opacity-0', '-translate-y-2');
+  el.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.add('opacity-0', '-translate-y-2');
+    el.classList.remove('opacity-100', 'translate-y-0');
+  }, 2400);
+}
+
+// クリップボードコピー（iFrame対応フォールバック付き）
+function copyToClipboard(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, 999999);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+  if (ok) {
+    showToast('クリップボードにコピーしました！', '📋');
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('クリップボードにコピーしました！', '📋');
+    }).catch(() => {
+      showToast('コピーに失敗しました', '⚠️');
+    });
+  } else {
+    showToast('コピーに失敗しました', '⚠️');
+  }
+}
+
+// ============================================================================
+// 集計・PR（過去最高記録）計算ロジック
+// ============================================================================
+
+/**
+ * 特定種目の過去最高記録（excludeDateを指定するとその日を除いた過去PRを算出）
+ */
+function getExercisePR(exerciseId, excludeDate = null) {
+  let maxWeight = 0;
+  let maxWeightReps = 0;
+  let maxWeightDate = null;
+
+  let max1RM = 0;
+  let max1RMWeight = 0;
+  let max1RMReps = 0;
+  let max1RMDate = null;
+
+  const dates = Object.keys(db.workouts).sort();
+  for (const date of dates) {
+    if (excludeDate && date === excludeDate) continue;
+    const entries = db.workouts[date] || [];
+    for (const entry of entries) {
+      if (entry.exerciseId !== exerciseId) continue;
+      for (const s of entry.sets) {
+        const w = parseFloat(s.weight) || 0;
+        const r = parseInt(s.reps, 10) || 0;
+        if (w <= 0 || r <= 0) continue;
+        if (w > maxWeight || (w === maxWeight && r > maxWeightReps)) {
+          maxWeight = w;
+          maxWeightReps = r;
+          maxWeightDate = date;
+        }
+        const rm = calc1RM(w, r);
+        if (rm > max1RM) {
+          max1RM = rm;
+          max1RMWeight = w;
+          max1RMReps = r;
+          max1RMDate = date;
+        }
+      }
+    }
+  }
+  return {
+    maxWeight,
+    maxWeightReps,
+    maxWeightDate,
+    max1RM,
+    max1RMWeight,
+    max1RMReps,
+    max1RMDate
+  };
+}
+
+/**
+ * 特定種目の前回記録（targetDateより前の最新日）を取得
+ */
+function getLastRecord(exerciseId, targetDate) {
+  const dates = Object.keys(db.workouts).filter(d => d < targetDate).sort().reverse();
+  for (const date of dates) {
+    const entry = (db.workouts[date] || []).find(e => e.exerciseId === exerciseId && e.sets.length > 0);
+    if (entry) {
+      return { date, sets: entry.sets };
+    }
+  }
+  return null;
+}
+
+/**
+ * 指定日のワークアウト総負荷量（kg）
+ */
+function getDayVolume(dateStr) {
+  const entries = db.workouts[dateStr] || [];
+  let total = 0;
+  for (const e of entries) {
+    for (const s of e.sets) {
+      total += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+    }
+  }
+  return total;
+}
+
+/**
+ * 全体サマリー統計（28日間負荷量、総合計負荷量、今月トレ日数、累計トレ日数、直近5週間負荷量）
+ */
+function getSummaryStats() {
+  const activeDates = Object.keys(db.workouts).filter(d => {
+    const entries = db.workouts[d] || [];
+    return entries.some(e => e.sets && e.sets.length > 0);
+  });
+
+  let totalVolumeKg = 0;
+  let last28VolumeKg = 0;
+  const refDate = ui.selectedDate;
+  const date28Ago = addDays(refDate, -27);
+  const currentMonthPrefix = ui.calendarMonth; // 'YYYY-MM'
+  let monthlyDays = 0;
+
+  for (const d of activeDates) {
+    const vol = getDayVolume(d);
+    totalVolumeKg += vol;
+    if (d >= date28Ago && d <= refDate) {
+      last28VolumeKg += vol;
+    }
+    if (d.startsWith(currentMonthPrefix)) {
+      monthlyDays++;
+    }
+  }
+
+  // 直近5週間（1週前〜5週前）
+  const weeks = [];
+  for (let w = 0; w < 5; w++) {
+    const endD = addDays(refDate, -w * 7);
+    const startD = addDays(endD, -6);
+    let wVol = 0;
+    for (const d of activeDates) {
+      if (d >= startD && d <= endD) {
+        wVol += getDayVolume(d);
+      }
+    }
+    weeks.push({ label: `${w + 1}週前`, volume: wVol });
+  }
+
+  return {
+    totalDays: activeDates.length,
+    monthlyDays,
+    totalVolumeTon: (totalVolumeKg / 1000).toFixed(2),
+    last28VolumeTon: (last28VolumeKg / 1000).toFixed(2),
+    weeks
+  };
+}
+
+// ============================================================================
+// ナビゲーション & 画面描画
+// ============================================================================
+
+function switchTab(tab) {
+  if (ui.currentTab === 'exercise' && tab !== 'exercise') {
+    stopTimer();
+  }
+  ui.prevTab = ui.currentTab;
+  ui.currentTab = tab;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function openExerciseInput(exerciseId, dateStr = ui.selectedDate) {
+  ui.selectedDate = dateStr;
+  ui.activeExerciseId = exerciseId;
+  ui.prevTab = ui.currentTab === 'exercise' ? ui.prevTab : ui.currentTab;
+  ui.currentTab = 'exercise';
+
+  // その日のデータに該当種目が無ければ空の1セットを準備
+  if (!db.workouts[dateStr]) db.workouts[dateStr] = [];
+  let entry = db.workouts[dateStr].find(e => e.exerciseId === exerciseId);
+  if (!entry) {
+    // 前回記録があれば1セット目の重量・回数を初期値にする
+    const last = getLastRecord(exerciseId, dateStr);
+    const initWeight = last && last.sets[0] ? last.sets[0].weight : 20.0;
+    const initReps = last && last.sets[0] ? last.sets[0].reps : 10;
+    entry = {
+      exerciseId,
+      sets: [{ weight: initWeight, reps: initReps, assist: false, memo: '' }]
+    };
+    db.workouts[dateStr].push(entry);
+    saveDB();
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  const nav = document.getElementById('bottom-nav');
+  if (ui.currentTab === 'exercise') {
+    nav.classList.add('hidden');
+  } else {
+    nav.classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const isActive = btn.dataset.tab === ui.currentTab;
+      btn.classList.toggle('text-crimson', isActive);
+      btn.classList.toggle('text-gray-400', !isActive);
+    });
+  }
+
+  const main = document.getElementById('main-content');
+  if (ui.currentTab === 'home') {
+    main.innerHTML = renderHome();
+  } else if (ui.currentTab === 'daily') {
+    main.innerHTML = renderDaily();
+  } else if (ui.currentTab === 'history') {
+    main.innerHTML = renderHistory();
+    if (ui.historyView === 'graph') {
+      requestAnimationFrame(drawHistoryChart);
+    }
+  } else if (ui.currentTab === 'rm') {
+    main.innerHTML = renderRMCalculator();
+  } else if (ui.currentTab === 'exercise') {
+    main.innerHTML = renderExerciseInput();
+  }
+}
+
+// ============================================================================
+// 1. ホーム画面
+// ============================================================================
+
+function renderHome() {
+  const stats = getSummaryStats();
+  const [calYear, calMonth] = ui.calendarMonth.split('-').map(Number);
+  const firstDayOfWeek = new Date(calYear, calMonth - 1, 1).getDay(); // 0:Sun
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+  const prevMonthDays = new Date(calYear, calMonth - 1, 0).getDate();
+
+  // カレンダーセル生成（月曜始まりではなく見やすい日曜始まり or 標準7列）
+  let calCells = '';
+  for (let i = 0; i < firstDayOfWeek; i++) {
+    const d = prevMonthDays - firstDayOfWeek + 1 + i;
+    calCells += `<div class="text-center text-[11px] text-white/40 py-1">${d}</div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dStr = `${calYear}-${String(calMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const hasWorkout = (db.workouts[dStr] || []).some(e => e.sets && e.sets.length > 0);
+    const isSelected = dStr === ui.selectedDate;
+    let cls = 'w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[11px] font-bold transition cursor-pointer ';
+    if (isSelected) {
+      cls += 'bg-white text-crimson shadow-md scale-110';
+    } else if (hasWorkout) {
+      cls += 'bg-white/30 text-white ring-1 ring-white/80';
+    } else {
+      cls += 'text-white/90 hover:bg-white/15';
+    }
+    calCells += `
+      <button onclick="selectHomeDate('${dStr}')" class="py-0.5 flex items-center justify-center">
+        <span class="${cls}">${day}</span>
+      </button>
+    `;
+  }
+
+  // 週間グラフバー
+  const maxWeekVol = Math.max(...stats.weeks.map(w => w.volume), 1000);
+  const weekBars = stats.weeks.map(w => {
+    const pct = Math.min(100, Math.round((w.volume / maxWeekVol) * 100));
+    return `
+      <div class="flex items-center gap-1.5 text-[10px] text-white/90">
+        <span class="w-8 shrink-0">${w.label}</span>
+        <div class="flex-1 h-2 bg-white/20 rounded-full overflow-hidden">
+          <div class="h-full bg-white/90 rounded-full" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 選択日のトレーニング一覧
+  const dayWorkouts = (db.workouts[ui.selectedDate] || []).filter(e => e.sets && e.sets.length > 0);
+  let workoutCards = '';
+  if (dayWorkouts.length === 0) {
+    workoutCards = `
+      <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
+        <p class="text-gray-400 text-sm font-medium mb-3">${formatDateSlash(ui.selectedDate)} の記録はまだありません</p>
+        <button onclick="openExerciseSelectModal()" class="inline-flex items-center gap-1.5 bg-crimson text-white text-sm font-bold px-4 py-2 rounded-xl shadow active:scale-95 transition">
+          <span>＋</span> 種目を追加する
+        </button>
+      </div>
+    `;
+  } else {
+    workoutCards = dayWorkouts.map(entry => {
+      const ex = getExerciseById(entry.exerciseId);
+      const maxRM = Math.max(...entry.sets.map(s => calc1RM(s.weight, s.reps)), 0);
+      const setLines = entry.sets.map((s, idx) => `
+        <div class="flex items-center text-sm text-gray-700 py-0.5">
+          <span class="w-5 text-gray-400 font-semibold text-xs">${idx + 1}</span>
+          <span class="font-bold text-gray-900">${formatWeight(s.weight)}</span>
+          <span class="text-xs text-gray-500 ml-0.5">${db.unit}</span>
+          <span class="mx-2 text-gray-400 text-xs">×</span>
+          <span class="font-bold text-gray-900">${s.reps}</span>
+          <span class="text-xs text-gray-500 ml-0.5">回</span>
+          ${s.assist ? '<span class="ml-2 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">補助</span>' : ''}
+        </div>
+      `).join('');
+
+      return `
+        <div onclick="openExerciseInput('${entry.exerciseId}', '${ui.selectedDate}')" class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-crimson active:scale-[0.99] transition cursor-pointer">
+          <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-gray-100">
+            <h3 class="font-bold text-gray-900 text-[15px]">${ex.name}</h3>
+            <span class="text-xs font-bold text-crimson bg-crimson-light px-2 py-0.5 rounded-full">
+              RM : ${formatWeight(maxRM, db.unit, 2)} ${db.unit}
+            </span>
+          </div>
+          <div class="space-y-0.5">
+            ${setLines}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  return `
+    <!-- 上部赤エリア -->
+    <div class="bg-crimson text-white pt-4 pb-5 px-4 rounded-b-3xl shadow-md">
+      <!-- ヘッダー -->
+      <div class="flex items-center justify-between mb-3">
+        <button onclick="openSettingsModal()" class="p-2 -ml-2 rounded-full hover:bg-white/15 transition" aria-label="設定">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <h1 class="text-xl font-black tracking-wide">筋トレMEMO</h1>
+        <button onclick="jumpToToday()" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full transition">
+          今日
+        </button>
+      </div>
+
+      <!-- カレンダー & 右側サマリー -->
+      <div class="grid grid-cols-12 gap-3 items-start">
+        <!-- 左：ミニカレンダー -->
+        <div class="col-span-7 bg-white/10 rounded-2xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <button onclick="changeCalendarMonth(-1)" class="p-1 hover:bg-white/20 rounded-full text-xs">◀</button>
+            <span class="text-xs font-extrabold tracking-wider">${calYear}年 ${calMonth}月</span>
+            <button onclick="changeCalendarMonth(1)" class="p-1 hover:bg-white/20 rounded-full text-xs">▶</button>
+          </div>
+          <div class="grid grid-cols-7 text-center text-[9px] text-white/70 font-bold mb-1">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div class="grid grid-cols-7 gap-y-0.5">
+            ${calCells}
+          </div>
+          <div class="mt-2 pt-2 border-t border-white/20 flex items-center justify-between px-1">
+            <div>
+              <div class="text-[9px] font-bold text-white/80 leading-tight">MONTHLY<br>ARCHIVE</div>
+            </div>
+            <div class="text-lg font-black">${stats.monthlyDays}<span class="text-[10px] font-normal ml-0.5">days</span></div>
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-white/80">TOTAL</div>
+              <div class="bg-white text-crimson text-[11px] font-black px-1.5 py-0.5 rounded">${stats.totalDays}days</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：サマリーパネル -->
+        <div class="col-span-5 flex flex-col gap-2">
+          <div class="bg-white/10 rounded-2xl p-2.5 space-y-1">
+            ${weekBars}
+          </div>
+          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/20">
+            <div class="text-[10px] text-white/85 font-medium">合計負荷量/28日間</div>
+            <div class="text-lg font-black mt-0.5">${stats.last28VolumeTon} <span class="text-xs font-bold">t</span></div>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-2.5 border border-white/20">
+            <div class="text-[10px] text-white/85 font-medium">総合計負荷量</div>
+            <div class="text-lg font-black mt-0.5">${stats.totalVolumeTon} <span class="text-xs font-bold">t</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- アクションボタン2つ -->
+    <div class="px-4 mt-4 grid grid-cols-12 gap-2.5">
+      <button onclick="openExerciseSelectModal()" class="col-span-7 bg-crimson hover:bg-crimson-dark text-white font-bold py-3 px-3 rounded-2xl shadow-md flex items-center justify-center gap-1.5 text-sm active:scale-95 transition">
+        <span class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-xs leading-none">＋</span>
+        <span>本日のトレーニングを追加</span>
+      </button>
+      <button onclick="openGeminiShareModal()" class="col-span-5 bg-white hover:bg-red-50 text-crimson border-2 border-crimson font-bold py-3 px-2 rounded-2xl shadow-sm flex items-center justify-center gap-1 text-sm active:scale-95 transition">
+        <span>✨</span>
+        <span>Geminiに共有</span>
+      </button>
+    </div>
+
+    <!-- 選択日の記録リスト -->
+    <div class="px-4 mt-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-extrabold text-gray-700 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-crimson"></span>
+          ${formatDateSlash(ui.selectedDate)} のトレーニング
+        </h2>
+        <button onclick="switchTab('daily')" class="text-xs font-bold text-crimson hover:underline">詳細を見る →</button>
+      </div>
+      <div class="space-y-3">
+        ${workoutCards}
+      </div>
+    </div>
+  `;
+}
+
+function selectHomeDate(dateStr) {
+  ui.selectedDate = dateStr;
+  ui.calendarMonth = dateStr.slice(0, 7);
+  render();
+}
+
+function changeCalendarMonth(delta) {
+  const [y, m] = ui.calendarMonth.split('-').map(Number);
+  const dt = new Date(y, m - 1 + delta, 1);
+  ui.calendarMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  render();
+}
+
+function jumpToToday() {
+  const sysToday = getTodaySystemDate();
+  // 初期データのある2026-12-08とシステム日付が異なる場合は切り替えやすくする
+  ui.selectedDate = (ui.selectedDate === DEFAULT_TODAY && sysToday !== DEFAULT_TODAY) ? sysToday : DEFAULT_TODAY;
+  ui.calendarMonth = ui.selectedDate.slice(0, 7);
+  render();
+  showToast(`${formatDateSlash(ui.selectedDate)} に移動しました`, '📅');
+}
+
+// ============================================================================
+// 2. 本日の筋トレ内容画面（日別詳細 & Gemini共有特化）
+// ============================================================================
+
+function renderDaily() {
+  const dayWorkouts = (db.workouts[ui.selectedDate] || []).filter(e => e.sets && e.sets.length > 0);
+  const totalVol = getDayVolume(ui.selectedDate);
+  const totalSets = dayWorkouts.reduce((acc, e) => acc + e.sets.length, 0);
+
+  let cardsHtml = '';
+  if (dayWorkouts.length === 0) {
+    cardsHtml = `
+      <div class="bg-white rounded-2xl p-8 text-center shadow-sm mt-4">
+        <div class="text-4xl mb-2">🏋️</div>
+        <p class="text-gray-500 font-bold text-sm mb-4">${formatDateSlash(ui.selectedDate)} の記録はありません</p>
+        <button onclick="openExerciseSelectModal()" class="bg-crimson text-white font-bold px-5 py-2.5 rounded-xl shadow active:scale-95 transition text-sm">
+          ＋ 種目を追加する
+        </button>
+      </div>
+    `;
+  } else {
+    cardsHtml = dayWorkouts.map(entry => {
+      const ex = getExerciseById(entry.exerciseId);
+      const rows = entry.sets.map((s, idx) => {
+        const rm = calc1RM(s.weight, s.reps);
+        return `
+          <div class="grid grid-cols-12 items-center py-2.5 px-3 border-b border-gray-100 last:border-b-0 text-sm">
+            <div class="col-span-2 text-gray-500 font-bold pl-1">${idx + 1}</div>
+            <div class="col-span-5 flex items-baseline gap-1.5">
+              <span class="font-extrabold text-gray-900 text-base">${Number(s.weight).toFixed(1)}</span>
+              <span class="text-xs text-gray-500">kg</span>
+              <span class="text-[11px] text-gray-400">${formatLbs(s.weight)} lbs</span>
+            </div>
+            <div class="col-span-2 text-center">
+              <span class="font-extrabold text-gray-900 text-base">${s.reps}</span>
+              <span class="text-xs text-gray-500">回</span>
+            </div>
+            <div class="col-span-2 text-right text-xs font-bold text-gray-600">
+              ${rm.toFixed(1)}kg
+            </div>
+            <div class="col-span-1 text-right">
+              ${s.assist ? '<span class="text-crimson font-black text-xs" title="補助あり">✓</span>' : ''}
+            </div>
+            ${s.memo ? `<div class="col-span-12 mt-1 pl-8 text-xs text-gray-500">📝 ${escapeHtml(s.memo)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+          <!-- 赤タイトルバー -->
+          <div onclick="openExerciseInput('${entry.exerciseId}', '${ui.selectedDate}')" class="bg-crimson text-white px-4 py-2.5 flex items-center justify-between cursor-pointer">
+            <h3 class="font-bold text-[15px]">${ex.name}</h3>
+            <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-semibold">編集 ›</span>
+          </div>
+          <!-- テーブルヘッダー -->
+          <div class="grid grid-cols-12 px-3 py-1.5 bg-gray-50 text-[11px] text-gray-400 font-bold border-b border-gray-100">
+            <div class="col-span-2">セット</div>
+            <div class="col-span-5">重さ</div>
+            <div class="col-span-2 text-center">回数</div>
+            <div class="col-span-2 text-right">RM</div>
+            <div class="col-span-1 text-right">補助</div>
+          </div>
+          <!-- セット一覧 -->
+          <div>${rows}</div>
+          <!-- カード下部＋ボタン -->
+          <button onclick="openExerciseInput('${entry.exerciseId}', '${ui.selectedDate}')" class="w-full py-2.5 flex items-center justify-center bg-gray-50/70 hover:bg-red-50 transition border-t border-gray-100">
+            <span class="w-7 h-7 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold text-lg leading-none">＋</span>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  return `
+    <!-- 赤ヘッダー -->
+    <div class="bg-crimson text-white sticky top-0 z-20 px-3 py-3 shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-1">
+        <button onclick="changeDailyDate(-1)" class="p-2 hover:bg-white/15 rounded-full transition" aria-label="前日">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span class="font-extrabold text-base tracking-wide">${formatDateSlash(ui.selectedDate)}</span>
+        <button onclick="changeDailyDate(1)" class="p-2 hover:bg-white/15 rounded-full transition" aria-label="翌日">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <button onclick="openGeminiShareModal()" class="bg-white text-crimson font-extrabold text-xs px-3.5 py-2 rounded-full shadow flex items-center gap-1 active:scale-95 transition">
+        <span>✨</span>
+        <span>Gemini共有</span>
+      </button>
+    </div>
+
+    <!-- サマリーバー -->
+    <div class="px-4 pt-3 pb-1 flex items-center justify-between text-xs text-gray-500 font-bold">
+      <span>種目数: <strong class="text-gray-800">${dayWorkouts.length}</strong> / 総セット: <strong class="text-gray-800">${totalSets}</strong></span>
+      <span>総負荷量: <strong class="text-crimson">${totalVol.toLocaleString()} kg</strong></span>
+    </div>
+
+    <!-- 種目カード一覧 -->
+    <div class="px-4 py-2 space-y-4 pb-24">
+      ${cardsHtml}
+    </div>
+
+    <!-- 右下フローティング＋ボタン -->
+    <button onclick="openExerciseSelectModal()" class="fixed bottom-20 right-4 sm:right-[calc(50%-224px)] w-14 h-14 bg-crimson hover:bg-crimson-dark text-white rounded-full shadow-xl flex items-center justify-center text-3xl font-light active:scale-90 transition z-20" aria-label="種目を追加">
+      ＋
+    </button>
+  `;
+}
+
+function changeDailyDate(delta) {
+  ui.selectedDate = addDays(ui.selectedDate, delta);
+  ui.calendarMonth = ui.selectedDate.slice(0, 7);
+  render();
+}
+
+// ============================================================================
+// ★ Gemini共有モーダル & テキスト生成
+// ============================================================================
+
+function generateGeminiShareText(mode = ui.geminiMode) {
+  const dateStr = ui.selectedDate;
+  const dayWorkouts = (db.workouts[dateStr] || []).filter(e => e.sets && e.sets.length > 0);
+  const totalVol = getDayVolume(dateStr);
+  const totalSets = dayWorkouts.reduce((acc, e) => acc + e.sets.length, 0);
+
+  let header = '';
+  let footer = '';
+
+  if (mode === 'advice') {
+    header = `本日の筋トレ記録です！\n今日のメニューの評価、ボリュームの適切さ、次回狙うべき重量や回数のアドバイスをお願いします。\n\n`;
+    footer = `\n---\n【相談メモ】\n（体調や気になったことがあればここに追記）`;
+  } else if (mode === 'praise') {
+    header = `今日も筋トレやり切りました！💪\nまずは今日の頑張りを全力で褒めてください！その上で、次回さらに成長するためのワンポイント提案をお願いします。\n\n`;
+    footer = `\n---\n【一言】\n`;
+  } else {
+    header = '';
+    footer = '';
+  }
+
+  let body = `## 🏋️ 筋トレ記録（${formatDateSlash(dateStr)}）\n`;
+  body += `- 総負荷量（ボリューム）: **${totalVol.toLocaleString()} kg**\n`;
+  body += `- 実施種目数: ${dayWorkouts.length}種目 / 総セット数: ${totalSets}セット\n\n`;
+
+  if (dayWorkouts.length === 0) {
+    body += `※この日のトレーニング記録はまだありません。\n`;
+  } else {
+    for (const entry of dayWorkouts) {
+      const ex = getExerciseById(entry.exerciseId);
+      const pastPR = getExercisePR(entry.exerciseId, dateStr);
+      const lastRec = getLastRecord(entry.exerciseId, dateStr);
+
+      let todayMaxW = 0;
+      let todayMaxRM = 0;
+      let todayVol = 0;
+      for (const s of entry.sets) {
+        const w = parseFloat(s.weight) || 0;
+        const r = parseInt(s.reps, 10) || 0;
+        todayVol += w * r;
+        if (w > todayMaxW) todayMaxW = w;
+        const rm = calc1RM(w, r);
+        if (rm > todayMaxRM) todayMaxRM = rm;
+      }
+
+      const isWeightPR = pastPR.maxWeight > 0 && todayMaxW > pastPR.maxWeight;
+      const isRMPR = pastPR.max1RM > 0 && todayMaxRM > pastPR.max1RM;
+
+      body += `### ${ex.name}（${ex.part}）\n`;
+      entry.sets.forEach((s, i) => {
+        const rm = calc1RM(s.weight, s.reps).toFixed(1);
+        const assistTxt = s.assist ? ' [補助あり]' : '';
+        const memoTxt = s.memo ? `（メモ: ${s.memo}）` : '';
+        body += `${i + 1}. ${Number(s.weight).toFixed(1)}kg × ${s.reps}回（推定1RM: ${rm}kg）${assistTxt}${memoTxt}\n`;
+      });
+
+      // PR比較
+      if (isWeightPR || isRMPR) {
+        body += `> 🔥 **自己ベスト更新！** `;
+        if (isWeightPR) body += `最高重量 ${pastPR.maxWeight.toFixed(1)}kg → **${todayMaxW.toFixed(1)}kg** `;
+        if (isRMPR) body += `最高推定1RM ${pastPR.max1RM.toFixed(1)}kg → **${todayMaxRM.toFixed(1)}kg**`;
+        body += `\n`;
+      } else if (pastPR.maxWeight > 0) {
+        body += `> 🏆 過去自己ベスト: 最高重量 ${pastPR.maxWeight.toFixed(1)}kg（${pastPR.maxWeightDate}） / 最高推定1RM ${pastPR.max1RM.toFixed(1)}kg（${pastPR.max1RMDate}）\n`;
+      } else {
+        body += `> 🆕 初記録種目！\n`;
+      }
+
+      // 前回比較
+      if (lastRec) {
+        const lastVol = lastRec.sets.reduce((acc, s) => acc + s.weight * s.reps, 0);
+        const lastMaxRM = Math.max(...lastRec.sets.map(s => calc1RM(s.weight, s.reps)), 0);
+        const volDiff = todayVol - lastVol;
+        const rmDiff = todayMaxRM - lastMaxRM;
+        const volSign = volDiff >= 0 ? '+' : '';
+        const rmSign = rmDiff >= 0 ? '+' : '';
+        body += `> 📈 前回（${lastRec.date}）比: 総負荷量 ${volSign}${volDiff.toFixed(0)}kg / 最大1RM ${rmSign}${rmDiff.toFixed(1)}kg\n`;
+      }
+      body += `\n`;
+    }
+  }
+
+  return header + body.trim() + footer;
+}
+
+function openGeminiShareModal() {
+  const text = generateGeminiShareText(ui.geminiMode);
+  const modalHtml = `
+    <div id="gemini-modal" class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <!-- ヘッダー -->
+        <div class="bg-crimson text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✨</span>
+            <div>
+              <h3 class="font-black text-base leading-tight">Geminiに共有</h3>
+              <p class="text-[11px] text-white/85">${formatDateSlash(ui.selectedDate)} のトレーニング記録</p>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <!-- モード切替タブ -->
+        <div class="p-3 bg-gray-50 border-b border-gray-200 grid grid-cols-3 gap-1.5">
+          <button onclick="switchGeminiMode('advice')" class="gemini-mode-btn py-2 px-1 rounded-xl text-xs font-bold transition ${ui.geminiMode === 'advice' ? 'bg-crimson text-white shadow' : 'bg-white text-gray-600 border border-gray-200'}">
+            アドバイス依頼
+          </button>
+          <button onclick="switchGeminiMode('log')" class="gemini-mode-btn py-2 px-1 rounded-xl text-xs font-bold transition ${ui.geminiMode === 'log' ? 'bg-crimson text-white shadow' : 'bg-white text-gray-600 border border-gray-200'}">
+            記録ログのみ
+          </button>
+          <button onclick="switchGeminiMode('praise')" class="gemini-mode-btn py-2 px-1 rounded-xl text-xs font-bold transition ${ui.geminiMode === 'praise' ? 'bg-crimson text-white shadow' : 'bg-white text-gray-600 border border-gray-200'}">
+            褒めて＆提案
+          </button>
+        </div>
+
+        <!-- 編集可能テキストエリア -->
+        <div class="p-4 flex-1 overflow-y-auto">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1.5">
+            コピー前に自由に一言（「寝不足だった」「肩の調子良い」など）追記できます
+          </label>
+          <textarea id="gemini-share-textarea" rows="11" class="w-full bg-gray-50 border border-gray-300 rounded-2xl p-3 text-xs font-mono text-gray-800 focus:outline-none focus:ring-2 focus:ring-crimson leading-relaxed">${escapeHtml(text)}</textarea>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="p-4 pt-2 border-t border-gray-100 flex gap-2.5 bg-white">
+          <button onclick="copyGeminiText()" class="flex-1 bg-crimson hover:bg-crimson-dark text-white font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm active:scale-95 transition">
+            <span>📋</span> コピーする
+          </button>
+          <button onclick="webShareGeminiText()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-1.5 text-sm active:scale-95 transition">
+            <span>📤</span> 共有
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-container').innerHTML = modalHtml;
+}
+
+function switchGeminiMode(mode) {
+  ui.geminiMode = mode;
+  openGeminiShareModal();
+}
+
+function copyGeminiText() {
+  const ta = document.getElementById('gemini-share-textarea');
+  if (!ta) return;
+  copyToClipboard(ta.value);
+}
+
+function webShareGeminiText() {
+  const ta = document.getElementById('gemini-share-textarea');
+  if (!ta) return;
+  if (navigator.share) {
+    navigator.share({
+      title: `筋トレ記録 ${formatDateSlash(ui.selectedDate)}`,
+      text: ta.value
+    }).catch(() => {});
+  } else {
+    copyToClipboard(ta.value);
+  }
+}
+
+// ============================================================================
+// 3. 種目選択モーダル & カスタム種目追加
+// ============================================================================
+
+let modalSelectedPart = '胸';
+
+function openExerciseSelectModal() {
+  const filtered = db.exercises.filter(e => e.part === modalSelectedPart);
+  const partTabs = BODY_PARTS.map(p => `
+    <button onclick="switchModalPart('${p}')" class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${p === modalSelectedPart ? 'bg-crimson text-white shadow-sm' : 'bg-gray-100 text-gray-600'}">
+      ${p}
+    </button>
+  `).join('');
+
+  const exList = filtered.map(ex => {
+    const pr = getExercisePR(ex.id);
+    const prBadge = pr.maxWeight > 0
+      ? `<span class="text-[11px] text-amber-600 font-bold">🏆 ${pr.maxWeight.toFixed(1)}kg</span>`
+      : `<span class="text-[11px] text-gray-400">未記録</span>`;
+    return `
+      <button onclick="selectExerciseFromModal('${ex.id}')" class="w-full text-left bg-white hover:bg-red-50 border border-gray-200 rounded-2xl px-4 py-3 flex items-center justify-between transition active:scale-[0.99]">
+        <span class="font-bold text-sm text-gray-800">${ex.name}</span>
+        ${prBadge}
+      </button>
+    `;
+  }).join('');
+
+  const modalHtml = `
+    <div class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+        <div class="bg-crimson text-white px-5 py-4 flex items-center justify-between">
+          <h3 class="font-black text-base">種目を選択（${formatDateSlash(ui.selectedDate)}）</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <!-- 部位タブ -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar p-3 border-b border-gray-100 bg-white">
+          ${partTabs}
+        </div>
+
+        <!-- 種目リスト -->
+        <div class="p-3 space-y-2 flex-1 overflow-y-auto bg-gray-50">
+          ${exList}
+        </div>
+
+        <!-- カスタム種目追加フォーム -->
+        <div class="p-3 bg-white border-t border-gray-200">
+          <div class="text-[11px] font-bold text-gray-500 mb-1.5">「${modalSelectedPart}」に新しい種目を追加</div>
+          <div class="flex gap-2">
+            <input id="new-ex-name" type="text" placeholder="例：ケーブルクロスオーバー" class="flex-1 bg-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-crimson" />
+            <button onclick="addCustomExercise()" class="bg-crimson text-white font-bold text-xs px-4 py-2 rounded-xl shadow active:scale-95 transition">追加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-container').innerHTML = modalHtml;
+}
+
+function switchModalPart(part) {
+  modalSelectedPart = part;
+  openExerciseSelectModal();
+}
+
+function selectExerciseFromModal(exId) {
+  closeModal();
+  openExerciseInput(exId, ui.selectedDate);
+}
+
+function addCustomExercise() {
+  const input = document.getElementById('new-ex-name');
+  const name = input.value.trim();
+  if (!name) {
+    showToast('種目名を入力してください', '⚠️');
+    return;
+  }
+  const newEx = {
+    id: 'ex_custom_' + Date.now(),
+    name,
+    part: modalSelectedPart
+  };
+  db.exercises.push(newEx);
+  saveDB();
+  showToast(`「${name}」を追加しました`, '💪');
+  openExerciseSelectModal();
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+// ============================================================================
+// 4. 種目ごとの記録入力画面（過去最高記録＆日付表示 + タイマー）
+// ============================================================================
+
+function renderExerciseInput() {
+  const ex = getExerciseById(ui.activeExerciseId);
+  const dateStr = ui.selectedDate;
+  const dayEntries = db.workouts[dateStr] || [];
+  const entry = dayEntries.find(e => e.exerciseId === ui.activeExerciseId) || { exerciseId: ui.activeExerciseId, sets: [] };
+
+  // 過去最高記録（今日を除いた過去PR と 今日を含めた現在PR）
+  const pastPR = getExercisePR(ui.activeExerciseId, dateStr);
+  const currentPR = getExercisePR(ui.activeExerciseId, null);
+
+  // 今日自己ベストを更新したかチェック
+  let todayMaxW = 0;
+  let todayMaxRM = 0;
+  for (const s of entry.sets) {
+    const w = parseFloat(s.weight) || 0;
+    const r = parseInt(s.reps, 10) || 0;
+    if (w > todayMaxW) todayMaxW = w;
+    const rm = calc1RM(w, r);
+    if (rm > todayMaxRM) todayMaxRM = rm;
+  }
+  const isNewWeightPR = pastPR.maxWeight > 0 && todayMaxW > pastPR.maxWeight;
+  const isNewRMPR = pastPR.max1RM > 0 && todayMaxRM > pastPR.max1RM;
+  const isAnyNewPR = isNewWeightPR || isNewRMPR;
+
+  // 表示するPR（更新中なら最新を表示）
+  const displayPR = currentPR;
+
+  // 前回記録
+  const lastRec = getLastRecord(ui.activeExerciseId, dateStr);
+  let lastRecHtml = '';
+  if (lastRec) {
+    const lastSetsLines = lastRec.sets.map((s, idx) => `
+      <div class="flex items-center text-xs text-gray-700 py-0.5">
+        <span class="w-5 text-gray-500 font-bold">${idx + 1}</span>
+        <span class="font-bold">${formatWeight(s.weight)} ${db.unit}</span>
+        <span class="mx-1.5 text-gray-400">×</span>
+        <span class="font-bold">${s.reps}回</span>
+      </div>
+    `).join('');
+    lastRecHtml = `
+      <div class="mx-4 mt-3 bg-gray-200/80 rounded-2xl p-3.5 relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs font-extrabold text-gray-700">
+            Last Record : <span class="text-gray-900">${lastRec.date}</span>
+          </div>
+          <button onclick="copyLastRecordToToday()" class="bg-white hover:bg-red-50 text-crimson border border-crimson/30 text-[11px] font-bold px-2.5 py-1 rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition">
+            <span>📋</span> 前回をコピー
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-4">
+          ${lastSetsLines}
+        </div>
+      </div>
+    `;
+  }
+
+  // セット入力リスト
+  const setsHtml = entry.sets.map((s, idx) => {
+    const rm = calc1RM(s.weight, s.reps);
+    const displayW = db.unit === 'lbs' ? Number(s.weight * LBS_PER_KG).toFixed(1) : s.weight;
+    return `
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between gap-2">
+          <!-- セット番号 -->
+          <div class="w-6 text-center font-black text-gray-400 text-sm">${idx + 1}</div>
+
+          <!-- 重さ入力 + 微調整 -->
+          <div class="flex-1">
+            <div class="text-[10px] text-gray-400 font-bold mb-0.5 text-center">重さ (${db.unit})</div>
+            <div class="flex items-center bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+              <button onclick="adjustSet(${idx}, 'weight', -2.5)" class="px-2 py-2 text-crimson font-black text-sm hover:bg-red-50 active:bg-red-100">−</button>
+              <input type="number" step="0.5" value="${displayW}" onchange="updateSetField(${idx}, 'weight', this.value)" class="w-full text-center font-extrabold text-base bg-transparent focus:outline-none py-1.5" />
+              <button onclick="adjustSet(${idx}, 'weight', 2.5)" class="px-2 py-2 text-crimson font-black text-sm hover:bg-red-50 active:bg-red-100">＋</button>
+            </div>
+          </div>
+
+          <!-- 回数入力 + 微調整 -->
+          <div class="w-28">
+            <div class="text-[10px] text-gray-400 font-bold mb-0.5 text-center">回数</div>
+            <div class="flex items-center bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+              <button onclick="adjustSet(${idx}, 'reps', -1)" class="px-2 py-2 text-crimson font-black text-sm hover:bg-red-50 active:bg-red-100">−</button>
+              <input type="number" step="1" value="${s.reps}" onchange="updateSetField(${idx}, 'reps', this.value)" class="w-full text-center font-extrabold text-base bg-transparent focus:outline-none py-1.5" />
+              <button onclick="adjustSet(${idx}, 'reps', 1)" class="px-2 py-2 text-crimson font-black text-sm hover:bg-red-50 active:bg-red-100">＋</button>
+            </div>
+          </div>
+
+          <!-- RM & 補助 -->
+          <div class="w-16 text-right">
+            <div class="text-[10px] text-gray-400 font-bold">RM</div>
+            <div class="text-xs font-extrabold text-crimson">${formatWeight(rm)}</div>
+            <button onclick="toggleSetAssist(${idx})" class="mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition ${s.assist ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-400 border-gray-200'}">
+              補助
+            </button>
+          </div>
+        </div>
+
+        <!-- メモ & 削除 -->
+        <div class="mt-2 pt-2 border-t border-gray-100 flex items-center gap-2">
+          <input type="text" value="${escapeHtml(s.memo || '')}" placeholder="メモ（フォーム意識、きつさ等）" onchange="updateSetField(${idx}, 'memo', this.value)" class="flex-1 text-xs bg-gray-50 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-crimson text-gray-700" />
+          <button onclick="deleteSet(${idx})" class="text-gray-400 hover:text-crimson p-1.5 text-xs font-bold" title="セット削除">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <!-- 赤ヘッダー -->
+    <div class="bg-crimson text-white sticky top-0 z-20 px-3 py-3 shadow-md flex items-center justify-between">
+      <button onclick="switchTab(ui.prevTab || 'home')" class="flex items-center gap-1 text-sm font-bold px-2 py-1 rounded-lg hover:bg-white/15">
+        <span>‹</span> 戻る
+      </button>
+      <h2 class="font-extrabold text-base truncate max-w-[200px]">${ex.name}</h2>
+      <!-- kg / lbs トグル -->
+      <div class="flex bg-crimson-dark rounded-lg p-0.5 text-xs font-bold">
+        <button onclick="setUnit('kg')" class="px-2 py-1 rounded-md transition ${db.unit === 'kg' ? 'bg-white text-crimson shadow' : 'text-white/80'}">kg</button>
+        <button onclick="setUnit('lbs')" class="px-2 py-1 rounded-md transition ${db.unit === 'lbs' ? 'bg-white text-crimson shadow' : 'text-white/80'}">lbs</button>
+      </div>
+    </div>
+
+    <!-- インターバルタイマーバー -->
+    <div class="mx-4 mt-3 bg-white rounded-2xl p-3 shadow-sm border border-crimson/20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⏱️</span>
+          <span id="timer-display" class="text-2xl font-black tabular-nums ${ui.timerRunning ? 'text-crimson' : 'text-gray-800'}">
+            ${formatTimer(ui.timerRemainingSec)}
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleTimer()" id="timer-toggle-btn" class="bg-crimson hover:bg-crimson-dark text-white text-xs font-extrabold px-4 py-2 rounded-full shadow active:scale-95 transition">
+            ${ui.timerRunning ? '一時停止' : 'スタート'}
+          </button>
+          <button onclick="resetTimer()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold px-3 py-2 rounded-full active:scale-95 transition">
+            リセット
+          </button>
+        </div>
+      </div>
+      <div class="flex gap-1.5 mt-2 pt-2 border-t border-gray-100">
+        ${[60, 90, 120, 180].map(sec => `
+          <button onclick="setTimerPreset(${sec})" class="flex-1 py-1 rounded-lg text-[11px] font-bold transition ${ui.timerDefaultSec === sec ? 'bg-crimson-light text-crimson border border-crimson/30' : 'bg-gray-100 text-gray-500'}">
+            ${sec}秒
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- ★ 過去最高記録（BEST RECORD / PR）カード -->
+    <div class="mx-4 mt-3 bg-gradient-to-br from-amber-50 to-yellow-50 rounded-2xl p-3.5 shadow-sm border-2 border-amber-300 relative overflow-hidden">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">🏆</span>
+          <span class="text-xs font-black text-amber-800 tracking-wider">BEST RECORD (自己ベスト)</span>
+        </div>
+        ${isAnyNewPR ? `<span class="animate-pr bg-amber-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">🔥 NEW PR!!</span>` : ''}
+      </div>
+      ${displayPR.maxWeight > 0 ? `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-white/85 rounded-xl p-2.5 border border-amber-200/80">
+            <div class="text-[10px] font-bold text-amber-700">最高重量 (MAX WEIGHT)</div>
+            <div class="text-base font-black text-gray-900 mt-0.5">
+              ${formatWeight(displayPR.maxWeight)}<span class="text-xs font-bold text-gray-500 ml-0.5">${db.unit}</span>
+              <span class="text-xs font-bold text-gray-600">× ${displayPR.maxWeightReps}回</span>
+            </div>
+            <div class="text-[10px] text-gray-500 font-semibold mt-0.5">📅 ${displayPR.maxWeightDate}</div>
+          </div>
+          <div class="bg-white/85 rounded-xl p-2.5 border border-amber-200/80">
+            <div class="text-[10px] font-bold text-amber-700">最高推定1RM (MAX 1RM)</div>
+            <div class="text-base font-black text-crimson mt-0.5">
+              ${formatWeight(displayPR.max1RM)}<span class="text-xs font-bold text-gray-500 ml-0.5">${db.unit}</span>
+            </div>
+            <div class="text-[10px] text-gray-500 font-semibold mt-0.5">📅 ${displayPR.max1RMDate}</div>
+          </div>
+        </div>
+      ` : `
+        <div class="text-xs text-amber-800/80 font-bold py-1">まだ過去の記録がありません。最初の記録を作りましょう！</div>
+      `}
+    </div>
+
+    <!-- 前回記録エリア -->
+    ${lastRecHtml}
+
+    <!-- セット入力リスト -->
+    <div class="px-4 mt-3 space-y-2.5 pb-10">
+      ${setsHtml}
+
+      <!-- セット追加ボタン -->
+      <button onclick="addNewSet()" class="w-full bg-crimson hover:bg-crimson-dark text-white font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-1.5 text-sm active:scale-95 transition">
+        <span>＋</span> セットを追加
+      </button>
+    </div>
+  `;
+}
+
+function setUnit(unit) {
+  db.unit = unit;
+  saveDB();
+  render();
+}
+
+function getActiveEntry() {
+  if (!db.workouts[ui.selectedDate]) db.workouts[ui.selectedDate] = [];
+  let entry = db.workouts[ui.selectedDate].find(e => e.exerciseId === ui.activeExerciseId);
+  if (!entry) {
+    entry = { exerciseId: ui.activeExerciseId, sets: [] };
+    db.workouts[ui.selectedDate].push(entry);
+  }
+  return entry;
+}
+
+function updateSetField(idx, field, value) {
+  const entry = getActiveEntry();
+  if (!entry.sets[idx]) return;
+  if (field === 'weight') {
+    entry.sets[idx].weight = Math.max(0, toKg(value, db.unit));
+  } else if (field === 'reps') {
+    entry.sets[idx].reps = Math.max(0, parseInt(value, 10) || 0);
+  } else if (field === 'memo') {
+    entry.sets[idx].memo = value;
+  }
+  saveDB();
+  render();
+}
+
+function adjustSet(idx, field, delta) {
+  const entry = getActiveEntry();
+  if (!entry.sets[idx]) return;
+  if (field === 'weight') {
+    const stepKg = db.unit === 'lbs' ? delta / LBS_PER_KG : delta;
+    entry.sets[idx].weight = Math.max(0, +(entry.sets[idx].weight + stepKg).toFixed(2));
+  } else if (field === 'reps') {
+    entry.sets[idx].reps = Math.max(1, (entry.sets[idx].reps || 0) + delta);
+  }
+  saveDB();
+  render();
+}
+
+function toggleSetAssist(idx) {
+  const entry = getActiveEntry();
+  if (!entry.sets[idx]) return;
+  entry.sets[idx].assist = !entry.sets[idx].assist;
+  saveDB();
+  render();
+}
+
+function addNewSet() {
+  const entry = getActiveEntry();
+  const prev = entry.sets[entry.sets.length - 1];
+  entry.sets.push({
+    weight: prev ? prev.weight : 20.0,
+    reps: prev ? prev.reps : 10,
+    assist: false,
+    memo: ''
+  });
+  saveDB();
+  render();
+}
+
+function deleteSet(idx) {
+  const entry = getActiveEntry();
+  entry.sets.splice(idx, 1);
+  // 全セット消えたらその日の種目エントリも整理
+  if (entry.sets.length === 0) {
+    db.workouts[ui.selectedDate] = db.workouts[ui.selectedDate].filter(e => e.exerciseId !== ui.activeExerciseId);
+  }
+  saveDB();
+  render();
+}
+
+function copyLastRecordToToday() {
+  const last = getLastRecord(ui.activeExerciseId, ui.selectedDate);
+  if (!last) return;
+  const entry = getActiveEntry();
+  entry.sets = last.sets.map(s => ({
+    weight: s.weight,
+    reps: s.reps,
+    assist: false,
+    memo: ''
+  }));
+  saveDB();
+  render();
+  showToast('前回のセット内容をコピーしました！', '📋');
+}
+
+// ============================================================================
+// インターバルタイマー（Web Audio API 電子音付き）
+// ============================================================================
+
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function setTimerPreset(sec) {
+  stopTimer();
+  ui.timerDefaultSec = sec;
+  ui.timerRemainingSec = sec;
+  render();
+}
+
+function toggleTimer() {
+  if (ui.timerRunning) {
+    stopTimer();
+    render();
+  } else {
+    if (ui.timerRemainingSec <= 0) ui.timerRemainingSec = ui.timerDefaultSec;
+    ui.timerRunning = true;
+    ui.timerIntervalId = setInterval(() => {
+      ui.timerRemainingSec--;
+      const disp = document.getElementById('timer-display');
+      if (disp) disp.textContent = formatTimer(Math.max(0, ui.timerRemainingSec));
+      if (ui.timerRemainingSec <= 0) {
+        stopTimer();
+        playBeepSound();
+        showToast('インターバル終了！次のセットへ💪', '⏱️');
+        render();
+      }
+    }, 1000);
+    render();
+  }
+}
+
+function resetTimer() {
+  stopTimer();
+  ui.timerRemainingSec = ui.timerDefaultSec;
+  render();
+}
+
+function stopTimer() {
+  ui.timerRunning = false;
+  if (ui.timerIntervalId) {
+    clearInterval(ui.timerIntervalId);
+    ui.timerIntervalId = null;
+  }
+}
+
+function playBeepSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    [0, 0.2, 0.4].forEach(offset => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + 0.16);
+    });
+  } catch (e) {
+    // AudioContext blocked
+  }
+}
+
+// ============================================================================
+// 5. 履歴・分析画面（Chart.jsグラフ & 履歴一覧）
+// ============================================================================
+
+function renderHistory() {
+  const parts = ['ALL', ...BODY_PARTS];
+  const partTabs = parts.map(p => `
+    <button onclick="setHistoryPart('${p}')" class="px-4 py-2 text-xs font-extrabold whitespace-nowrap border-b-2 transition ${ui.historyPart === p ? 'bg-crimson text-white border-crimson' : 'bg-white text-crimson border-gray-200'}">
+      ${p}
+    </button>
+  `).join('');
+
+  const filteredExercises = ui.historyPart === 'ALL'
+    ? db.exercises
+    : db.exercises.filter(e => e.part === ui.historyPart);
+
+  // 選択中種目がリストに無ければ先頭を選択
+  if (filteredExercises.length > 0 && !filteredExercises.some(e => e.id === ui.historyExerciseId)) {
+    ui.historyExerciseId = filteredExercises[0].id;
+  }
+
+  const exTabs = filteredExercises.map(ex => `
+    <button onclick="setHistoryExercise('${ex.id}')" class="px-3.5 py-2 text-xs font-bold whitespace-nowrap border-b-2 transition ${ui.historyExerciseId === ex.id ? 'bg-crimson text-white border-crimson' : 'bg-white text-crimson border-gray-200'}">
+      ${ex.name}
+    </button>
+  `).join('');
+
+  const pr = getExercisePR(ui.historyExerciseId);
+
+  // 履歴データ抽出
+  const historyRows = [];
+  Object.keys(db.workouts).sort().reverse().forEach(date => {
+    const entry = (db.workouts[date] || []).find(e => e.exerciseId === ui.historyExerciseId && e.sets.length > 0);
+    if (entry) {
+      historyRows.push({ date, sets: entry.sets });
+    }
+  });
+
+  let contentHtml = '';
+  if (ui.historyView === 'graph') {
+    contentHtml = `
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+        <div class="relative h-64 w-full">
+          <canvas id="history-chart"></canvas>
+        </div>
+        <!-- 指標切替ボタン -->
+        <div class="grid grid-cols-4 gap-1.5 mt-4">
+          <button onclick="toggleGraphMetric('volume')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold border transition ${ui.graphMetrics.volume ? 'bg-crimson-light text-crimson border-crimson' : 'bg-white text-gray-500 border-gray-300'}">
+            総負荷量
+          </button>
+          <button onclick="toggleGraphMetric('maxRM')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold border transition ${ui.graphMetrics.maxRM ? 'bg-crimson-light text-crimson border-crimson' : 'bg-white text-gray-500 border-gray-300'}">
+            最大RM(--)
+          </button>
+          <button onclick="toggleGraphMetric('maxWeight')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold border transition ${ui.graphMetrics.maxWeight ? 'bg-crimson-light text-crimson border-crimson' : 'bg-white text-gray-500 border-gray-300'}">
+            最大重量(—)
+          </button>
+          <button onclick="toggleGraphMetric('sets')" class="py-1.5 px-1 rounded-lg text-[11px] font-bold border transition ${ui.graphMetrics.sets ? 'bg-crimson-light text-crimson border-crimson' : 'bg-white text-gray-500 border-gray-300'}">
+            セット数
+          </button>
+        </div>
+      </div>
+    `;
+  } else {
+    if (historyRows.length === 0) {
+      contentHtml = `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm font-bold">この種目の記録はまだありません</div>`;
+    } else {
+      contentHtml = `<div class="space-y-2.5">` + historyRows.map(row => {
+        const maxRM = Math.max(...row.sets.map(s => calc1RM(s.weight, s.reps)), 0);
+        const setTxt = row.sets.map((s, i) => `<span class="inline-block bg-gray-100 text-gray-700 text-xs font-bold px-2 py-0.5 rounded mr-1 mb-1">${i + 1}: ${formatWeight(s.weight)}${db.unit}×${s.reps}</span>`).join('');
+        return `
+          <div onclick="openExerciseInput('${ui.historyExerciseId}', '${row.date}')" class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-extrabold text-sm text-gray-800">📅 ${formatDateSlash(row.date)}</span>
+              <span class="text-xs font-bold text-crimson bg-crimson-light px-2 py-0.5 rounded-full">最大RM: ${formatWeight(maxRM)} ${db.unit}</span>
+            </div>
+            <div>${setTxt}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+  }
+
+  return `
+    <!-- 赤ヘッダー -->
+    <div class="bg-crimson text-white sticky top-0 z-20 px-4 py-3.5 shadow-md text-center">
+      <h2 class="font-extrabold text-base">履歴・分析</h2>
+    </div>
+
+    <!-- 部位タブ -->
+    <div class="flex overflow-x-auto no-scrollbar bg-white border-b border-gray-200">
+      ${partTabs}
+    </div>
+    <!-- 種目タブ -->
+    <div class="flex overflow-x-auto no-scrollbar bg-white border-b border-gray-200">
+      ${exTabs}
+    </div>
+
+    <div class="px-4 py-3 space-y-3">
+      <!-- グラフ / 履歴一覧 切替 -->
+      <div class="flex bg-gray-200 p-1 rounded-xl max-w-[240px] mx-auto">
+        <button onclick="setHistoryView('graph')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition ${ui.historyView === 'graph' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}">グラフ</button>
+        <button onclick="setHistoryView('list')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition ${ui.historyView === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}">履歴一覧</button>
+      </div>
+
+      <!-- PRサマリー -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <div>
+          <span class="text-amber-700 font-bold">🏆 最高重量:</span>
+          <strong class="text-gray-900 ml-1">${pr.maxWeight > 0 ? `${formatWeight(pr.maxWeight)}${db.unit} (${pr.maxWeightDate})` : '—'}</strong>
+        </div>
+        <div>
+          <span class="text-amber-700 font-bold">最高1RM:</span>
+          <strong class="text-crimson ml-1">${pr.max1RM > 0 ? `${formatWeight(pr.max1RM)}${db.unit}` : '—'}</strong>
+        </div>
+      </div>
+
+      <!-- メイン表示 -->
+      ${contentHtml}
+    </div>
+  `;
+}
+
+function setHistoryPart(part) {
+  ui.historyPart = part;
+  render();
+}
+
+function setHistoryExercise(exId) {
+  ui.historyExerciseId = exId;
+  render();
+}
+
+function setHistoryView(view) {
+  ui.historyView = view;
+  render();
+}
+
+function toggleGraphMetric(key) {
+  ui.graphMetrics[key] = !ui.graphMetrics[key];
+  render();
+}
+
+function drawHistoryChart() {
+  const canvas = document.getElementById('history-chart');
+  if (!canvas) return;
+  if (historyChartInstance) {
+    historyChartInstance.destroy();
+    historyChartInstance = null;
+  }
+
+  const dates = Object.keys(db.workouts).sort();
+  const labels = [];
+  const dataMaxW = [];
+  const dataMaxRM = [];
+  const dataVol = [];
+  const dataSets = [];
+
+  for (const d of dates) {
+    const entry = (db.workouts[d] || []).find(e => e.exerciseId === ui.historyExerciseId && e.sets.length > 0);
+    if (!entry) continue;
+    labels.push(d);
+    let maxW = 0, maxRM = 0, vol = 0;
+    for (const s of entry.sets) {
+      const w = db.unit === 'lbs' ? s.weight * LBS_PER_KG : s.weight;
+      if (w > maxW) maxW = w;
+      const rm = calc1RM(w, s.reps);
+      if (rm > maxRM) maxRM = rm;
+      vol += w * s.reps;
+    }
+    dataMaxW.push(+maxW.toFixed(1));
+    dataMaxRM.push(+maxRM.toFixed(1));
+    dataVol.push(+vol.toFixed(0));
+    dataSets.push(entry.sets.length);
+  }
+
+  const datasets = [];
+  if (ui.graphMetrics.maxWeight) {
+    datasets.push({
+      label: `最大重量 (${db.unit})`,
+      data: dataMaxW,
+      borderColor: '#111827',
+      backgroundColor: '#FFFFFF',
+      borderWidth: 2,
+      pointRadius: 4,
+      tension: 0.1
+    });
+  }
+  if (ui.graphMetrics.maxRM) {
+    datasets.push({
+      label: `最大RM (${db.unit})`,
+      data: dataMaxRM,
+      borderColor: '#D91E2A',
+      backgroundColor: '#FFFFFF',
+      borderWidth: 2,
+      borderDash: [5, 4],
+      pointRadius: 4,
+      tension: 0.1
+    });
+  }
+  if (ui.graphMetrics.volume) {
+    datasets.push({
+      label: `総負荷量 (${db.unit})`,
+      data: dataVol,
+      borderColor: '#2563EB',
+      backgroundColor: 'rgba(37, 99, 235, 0.1)',
+      borderWidth: 2,
+      pointRadius: 3,
+      yAxisID: 'y1',
+      tension: 0.1
+    });
+  }
+  if (ui.graphMetrics.sets) {
+    datasets.push({
+      label: 'セット数',
+      data: dataSets,
+      borderColor: '#10B981',
+      backgroundColor: '#FFFFFF',
+      borderWidth: 2,
+      pointRadius: 3,
+      yAxisID: 'y1',
+      tension: 0.1
+    });
+  }
+
+  historyChartInstance = new Chart(canvas, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, labels: { boxWidth: 12, font: { size: 11 } } }
+      },
+      scales: {
+        x: { ticks: { font: { size: 10 } } },
+        y: { position: 'left', ticks: { font: { size: 10 } } },
+        y1: {
+          display: ui.graphMetrics.volume || ui.graphMetrics.sets,
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { font: { size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// 6. RM計算機画面
+// ============================================================================
+
+function renderRMCalculator() {
+  const est1RM = calc1RM(ui.rmWeight, ui.rmReps);
+  const rows = [];
+  for (let r = 1; r <= 12; r++) {
+    // O'Conner逆算: weight = 1RM / (1 + r/40) (r=1は1RM)
+    const w = r === 1 ? est1RM : est1RM / (1 + r / 40);
+    const pct = r === 1 ? 100 : (100 / (1 + r / 40));
+    rows.push(`
+      <tr class="border-b border-gray-100 last:border-0 ${r === ui.rmReps ? 'bg-crimson-light/60 font-bold' : ''}">
+        <td class="py-2.5 pl-4 text-sm font-extrabold text-gray-800">${r} RM</td>
+        <td class="py-2.5 text-center text-sm font-black text-crimson">${w.toFixed(1)} ${db.unit}</td>
+        <td class="py-2.5 pr-4 text-right text-xs font-bold text-gray-500">${pct.toFixed(0)} %</td>
+      </tr>
+    `);
+  }
+
+  return `
+    <div class="bg-crimson text-white sticky top-0 z-20 px-4 py-3.5 shadow-md text-center">
+      <h2 class="font-extrabold text-base">RM計算機（O'Conner式）</h2>
+    </div>
+
+    <div class="p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">重量 (${db.unit})</label>
+            <input type="number" step="0.5" value="${ui.rmWeight}" oninput="updateRMCalc('weight', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-lg font-black text-center focus:outline-none focus:ring-2 focus:ring-crimson" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">回数 (レップ)</label>
+            <input type="number" step="1" value="${ui.rmReps}" oninput="updateRMCalc('reps', this.value)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-lg font-black text-center focus:outline-none focus:ring-2 focus:ring-crimson" />
+          </div>
+        </div>
+        <div class="bg-crimson-light rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-crimson">推定 1RM（最大挙上重量）</div>
+          <div class="text-3xl font-black text-crimson mt-1">
+            ${est1RM.toFixed(1)} <span class="text-base font-bold">${db.unit}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1RM〜12RM一覧表 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-gray-50 px-4 py-2.5 border-b border-gray-100 text-xs font-extrabold text-gray-600">
+          RM別 目安重量一覧
+        </div>
+        <table class="w-full">
+          <thead>
+            <tr class="text-[11px] text-gray-400 border-b border-gray-100">
+              <th class="py-2 pl-4 text-left">回数</th>
+              <th class="py-2 text-center">目安重量</th>
+              <th class="py-2 pr-4 text-right">% 1RM</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateRMCalc(field, val) {
+  if (field === 'weight') ui.rmWeight = parseFloat(val) || 0;
+  if (field === 'reps') ui.rmReps = parseInt(val, 10) || 1;
+  render();
+}
+
+// ============================================================================
+// 設定モーダル（JSONエクスポート / インポート / 初期化）
+// ============================================================================
+
+function openSettingsModal() {
+  const modalHtml = `
+    <div class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="bg-white w-full max-w-[420px] rounded-3xl shadow-2xl overflow-hidden">
+        <div class="bg-crimson text-white px-5 py-4 flex items-center justify-between">
+          <h3 class="font-black text-base">⚙️ 設定・データ管理</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between bg-gray-50 p-3 rounded-2xl">
+            <span class="text-sm font-bold text-gray-700">表示単位</span>
+            <div class="flex bg-gray-200 rounded-lg p-0.5 text-xs font-bold">
+              <button onclick="setUnit('kg'); openSettingsModal();" class="px-3 py-1 rounded-md ${db.unit === 'kg' ? 'bg-crimson text-white' : 'text-gray-600'}">kg</button>
+              <button onclick="setUnit('lbs'); openSettingsModal();" class="px-3 py-1 rounded-md ${db.unit === 'lbs' ? 'bg-crimson text-white' : 'text-gray-600'}">lbs</button>
+            </div>
+          </div>
+
+          <button onclick="exportDataJSON()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+            <span>💾</span> JSONバックアップを書き出す
+          </button>
+
+          <label class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+            <span>📂</span> JSONファイルから復元する
+            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+
+          <div class="pt-3 border-t border-gray-200">
+            <button onclick="confirmResetData()" class="w-full bg-red-50 hover:bg-red-100 text-crimson border border-crimson/30 font-bold py-3 rounded-2xl text-sm transition">
+              🗑️ 初期データにリセットする
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-container').innerHTML = modalHtml;
+}
+
+function exportDataJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `kintore_memo_backup_${ui.selectedDate}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('バックアップを書き出しました', '💾');
+}
+
+function importDataJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.exercises || !parsed.workouts) throw new Error('Invalid format');
+      db = parsed;
+      saveDB();
+      closeModal();
+      render();
+      showToast('データを復元しました！', '✅');
+    } catch (err) {
+      showToast('ファイルの読み込みに失敗しました', '⚠️');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetData() {
+  const modalHtml = `
+    <div class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[340px] rounded-3xl p-5 shadow-2xl text-center">
+        <div class="text-3xl mb-2">⚠️</div>
+        <h4 class="font-black text-base text-gray-900 mb-1">データを初期化しますか？</h4>
+        <p class="text-xs text-gray-500 mb-5">現在の記録はすべて消去され、初期サンプルデータに戻ります。</p>
+        <div class="flex gap-2">
+          <button onclick="openSettingsModal()" class="flex-1 bg-gray-100 text-gray-700 font-bold py-2.5 rounded-xl text-sm">キャンセル</button>
+          <button onclick="executeResetData()" class="flex-1 bg-crimson text-white font-bold py-2.5 rounded-xl text-sm">初期化する</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-container').innerHTML = modalHtml;
+}
+
+function executeResetData() {
+  db = getInitialSeedData();
+  saveDB();
+  ui.selectedDate = DEFAULT_TODAY;
+  ui.calendarMonth = DEFAULT_TODAY.slice(0, 7);
+  closeModal();
+  render();
+  showToast('初期データにリセットしました', '🔄');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// アプリ起動
+render();
+</script>
+</body>
+</html>
